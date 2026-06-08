@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Histórias da Lívia">
+  <title>Histórias da Lívia</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fleur+De+Leah&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===================== RESET ===================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ===================== VARS ===================== */
+    :root {
+      --black:   #000000;
+      --blue:    #1e3a8a;
+      --purple:  #7c3aed;
+      --violet:  #a855f7;
+      --gold:    #fbbf24;
+      --gold-lt: #fde68a;
+      --text:    #f5f0ff;
+      --dim:     #94a3b8;
+      --card:    rgba(255,255,255,0.05);
+      --border:  rgba(255,255,255,0.08);
+      --grad:    linear-gradient(135deg,#1e3a8a,#7c3aed,#a855f7);
+    }
+
+    /* ===================== BASE ===================== */
+    html, body {
+      height: 100%;
+      background: var(--black);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===================== STARS ===================== */
+    #stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle var(--d,3s) ease-in-out infinite var(--dl,0s);
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: var(--lo,.1); transform: scale(1); }
+      50%      { opacity: 1;           transform: scale(1.5); }
+    }
+
+    /* ===================== APP ===================== */
+    #app {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ===================== SCREENS ===================== */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.5rem 2rem;
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+      transition: opacity .35s ease, transform .35s ease;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+
+    /* ====================================================
+       HOME
+    ==================================================== */
+    #screen-home {
+      justify-content: center;
+      gap: 1.8rem;
+      text-align: center;
+    }
+
+    .moon-icon {
+      font-size: 5.5rem;
+      line-height: 1;
+      display: block;
+      filter: drop-shadow(0 0 28px rgba(251,191,36,.55));
+      animation: float 5s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0)   rotate(-6deg); }
+      50%      { transform: translateY(-14px) rotate(6deg); }
+    }
+
+    .app-title {
+      font-family: 'Fleur De Leah', cursive;
+      font-size: 3.4rem;
+      line-height: 1.05;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 18px rgba(168,85,247,.35));
+    }
+    .app-sub {
+      margin-top: .3rem;
+      font-size: .82rem;
+      color: var(--dim);
+      letter-spacing: .05em;
+    }
+
+    .config-badge {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .config-badge span {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      padding: .28rem .75rem;
+      font-size: .72rem;
+      color: #c4b5fd;
+    }
+
+    /* API notice */
+    .api-notice {
+      background: rgba(124,58,237,.1);
+      border: 1px solid rgba(124,58,237,.25);
+      border-radius: 1rem;
+      padding: 1rem 1.2rem;
+      max-width: 300px;
+      font-size: .84rem;
+      color: var(--dim);
+      line-height: 1.55;
+      text-align: center;
+    }
+    .api-notice strong { color: #c4b5fd; display: block; margin-bottom: .25rem; }
+
+    /* Main button */
+    .btn-generate {
+      width: 100%;
+      max-width: 320px;
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      border-radius: 2rem;
+      padding: 1.1rem 2rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: .01em;
+      box-shadow: 0 0 32px rgba(124,58,237,.45), 0 4px 20px rgba(0,0,0,.5);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-generate:active {
+      transform: scale(.97);
+      box-shadow: 0 0 12px rgba(124,58,237,.25);
+    }
+
+    /* Settings link */
+    .settings-link {
+      background: none;
+      border: none;
+      color: var(--dim);
+      font-size: .78rem;
+      letter-spacing: .04em;
+      cursor: pointer;
+      padding: .2rem .4rem;
+      transition: color .2s;
+    }
+    .settings-link:hover { color: var(--text); }
+
+
+    /* ====================================================
+       LOADING
+    ==================================================== */
+    #screen-loading {
+      justify-content: center;
+      gap: 2.2rem;
+      text-align: center;
+    }
+
+    /* CSS Book */
+    .book-scene {
+      perspective: 700px;
+      width: 140px;
+      height: 105px;
+    }
+    .book {
+      position: relative;
+      width: 140px;
+      height: 100px;
+      transform-style: preserve-3d;
+    }
+
+    .page-left {
+      position: absolute;
+      left: 0; top: 0;
+      width: 70px; height: 100px;
+      background: linear-gradient(155deg,#1e3a8a,#4c1d95);
+      border-radius: 5px 0 0 5px;
+      border-right: 3px solid #0a0520;
+    }
+    .page-left::before {
+      content: '';
+      position: absolute;
+      top: 22px; left: 12px; right: 10px;
+      height: 2px;
+      background: rgba(255,255,255,.28);
+      box-shadow:
+        0 13px 0 rgba(255,255,255,.22),
+        0 26px 0 rgba(255,255,255,.18),
+        0 39px 0 rgba(255,255,255,.22),
+        0 52px 0 rgba(255,255,255,.16);
+    }
+
+    .page-right {
+      position: absolute;
+      right: 0; top: 0;
+      width: 70px; height: 100px;
+      background: linear-gradient(155deg,#5b21b6,#7c3aed);
+      border-radius: 0 5px 5px 0;
+      transform-origin: left center;
+      animation: page-flip 2.6s ease-in-out infinite;
+      backface-visibility: hidden;
+    }
+    .page-right::before {
+      content: '';
+      position: absolute;
+      top: 22px; left: 10px; right: 12px;
+      height: 2px;
+      background: rgba(255,255,255,.22);
+      box-shadow:
+        0 13px 0 rgba(255,255,255,.18),
+        0 26px 0 rgba(255,255,255,.22),
+        0 39px 0 rgba(255,255,255,.16),
+        0 52px 0 rgba(255,255,255,.2);
+    }
+    .page-right::after {
+      content: '✝';
+      position: absolute;
+      top: 6px; right: 10px;
+      font-size: 13px;
+      color: rgba(255,255,255,.35);
+    }
+
+    @keyframes page-flip {
+      0%,18%   { transform: rotateY(0deg); }
+      48%,52%  { transform: rotateY(-155deg); }
+      82%,100% { transform: rotateY(0deg); }
+    }
+
+    /* Book shadow */
+    .book::after {
+      content: '';
+      position: absolute;
+      bottom: -14px; left: 8%;
+      width: 84%; height: 14px;
+      background: radial-gradient(ellipse, rgba(124,58,237,.3) 0%, transparent 70%);
+      filter: blur(5px);
+    }
+
+    .loading-label { font-size: 1.05rem; font-weight: 500; color: var(--text); }
+    .loading-sub   { font-size: .82rem; color: var(--dim); margin-top: .3rem; }
+    .loading-sub::after {
+      content: '';
+      animation: dots 1.6s steps(4) infinite;
+    }
+    @keyframes dots {
+      0%  { content: ''; }
+      25% { content: '.'; }
+      50% { content: '..'; }
+      75% { content: '...'; }
+    }
+
+    .progress-wrap {
+      width: 150px; height: 3px;
+      background: rgba(255,255,255,.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--grad);
+      border-radius: 2px;
+      animation: indeterminate 2s ease-in-out infinite;
+    }
+    @keyframes indeterminate {
+      0%   { transform: translateX(-100%) scaleX(.4); }
+      60%  { transform: translateX(100%)  scaleX(.8); }
+      100% { transform: translateX(300%)  scaleX(.4); }
+    }
+
+
+    /* ====================================================
+       STORY
+    ==================================================== */
+    #screen-story {
+      align-items: stretch;
+      padding: 1.8rem 1.5rem 7rem;
+      gap: 1rem;
+    }
+
+    .story-header { text-align: center; }
+
+    .story-title {
+      font-family: 'Fleur De Leah', cursive;
+      font-size: 2.3rem;
+      line-height: 1.2;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 14px rgba(168,85,247,.3));
+    }
+
+    .story-meta {
+      margin-top: .4rem;
+      font-size: .72rem;
+      color: var(--dim);
+      letter-spacing: .05em;
+    }
+
+    .story-divider {
+      width: 50px; height: 1px;
+      background: var(--grad);
+      margin: .9rem auto 0;
+      opacity: .45;
+    }
+
+    .story-body {
+      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      font-size: 1.18rem;
+      line-height: 1.95;
+      color: #ede7fb;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Blinking cursor during stream */
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--violet);
+      vertical-align: text-bottom;
+      margin-left: 1px;
+      animation: blink .75s step-end infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity:1; }
+      50%     { opacity:0; }
+    }
+
+    /* Footer */
+    .story-footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: .8rem 1.5rem 1.4rem;
+      background: linear-gradient(to top, #000 65%, transparent);
+      display: flex;
+      gap: .8rem;
+      z-index: 50;
+    }
+
+    .btn-back {
+      flex-shrink: 0;
+      background: rgba(255,255,255,.07);
+      border: 1px solid var(--border);
+      color: var(--dim);
+      border-radius: 1.5rem;
+      padding: .75rem 1.1rem;
+      font-size: .88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .2s;
+    }
+    .btn-back:active { background: rgba(255,255,255,.13); }
+
+    .btn-new {
+      flex: 1;
+      background: var(--grad);
+      border: none;
+      color: #fff;
+      border-radius: 1.5rem;
+      padding: .75rem 1.2rem;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-new:active { opacity: .8; }
+
+
+    /* ====================================================
+       SETTINGS
+    ==================================================== */
+    #screen-settings {
+      align-items: stretch;
+      padding-top: 1.2rem;
+      gap: 0;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      padding-bottom: 1.4rem;
+    }
+    .back-btn {
+      background: none; border: none;
+      color: var(--dim);
+      font-size: 1.9rem; line-height: 1;
+      cursor: pointer; padding: 0 .3rem;
+      transition: color .2s;
+    }
+    .back-btn:hover { color: var(--text); }
+
+    .settings-title {
+      font-size: 1.15rem; font-weight: 600;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .s-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      margin-bottom: .9rem;
+      overflow: hidden;
+    }
+    .s-label {
+      font-size: .68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .1em;
+      color: #c4b5fd;
+      padding: .85rem 1.1rem .35rem;
+    }
+    .s-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .8rem 1.1rem;
+      border-top: 1px solid var(--border);
+      gap: .8rem;
+    }
+    .s-row:first-of-type { border-top: none; }
+    .s-row label { font-size: .88rem; color: var(--text); flex-shrink: 0; }
+
+    .s-row input,
+    .s-row select {
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      color: var(--text);
+      padding: .32rem .6rem;
+      font-size: .83rem;
+      flex: 1; min-width: 0;
+      text-align: right;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .s-row input[type="password"] {
+      text-align: left;
+      font-family: monospace;
+      font-size: .8rem;
+    }
+    .s-row select option { background: #0a0520; }
+
+    .btn-save {
+      width: 100%; margin-top: .5rem;
+      background: var(--grad);
+      border: none; color: #fff;
+      border-radius: 1rem;
+      padding: 1rem;
+      font-size: .98rem; font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-save:active { opacity: .8; }
+
+
+    /* ====================================================
+       TOAST
+    ==================================================== */
+    #toast {
+      position: fixed;
+      bottom: 5.5rem; left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #12002e;
+      border: 1px solid rgba(168,85,247,.3);
+      color: var(--text);
+      padding: .55rem 1.3rem;
+      border-radius: 2rem;
+      font-size: .82rem;
+      opacity: 0;
+      transition: opacity .3s, transform .3s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 999;
+      max-width: 88%;
+      text-align: center;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Stars ── -->
+<div id="stars"></div>
+
+<!-- ── Toast ── -->
+<div id="toast"></div>
+
+<div id="app">
+
+  <!-- ═══════════════ HOME ═══════════════ -->
+  <div id="screen-home" class="screen active">
+    <span class="moon-icon">🌙</span>
+
+    <div>
+      <div class="app-title">Histórias da Lívia</div>
+      <div class="app-sub">histórias bíblicas para sonhos abençoados</div>
+    </div>
+
+    <div class="config-badge" id="config-badge">
+      <span>📖 Bíblicas</span>
+      <span>🌙 Para dormir</span>
+      <span>⏱ 15 min</span>
+    </div>
+
+    <div class="api-notice" id="api-notice" style="display:none">
+      <strong>⚠️ Chave de API necessária</strong>
+      Toque em "configurações" abaixo, insira sua chave da Anthropic e salve para começar.
+    </div>
+
+    <button class="btn-generate" onclick="generateStory()">
+      🌙 &nbsp;Gerar a história de hoje
+    </button>
+
+    <button class="settings-link" onclick="openSettings()">⚙ configurações</button>
+  </div>
+
+
+  <!-- ═══════════════ LOADING ═══════════════ -->
+  <div id="screen-loading" class="screen">
+    <div class="book-scene">
+      <div class="book">
+        <div class="page-left"></div>
+        <div class="page-right"></div>
+      </div>
+    </div>
+    <div>
+      <div class="loading-label">Criando a história da Lívia</div>
+      <div class="loading-sub">Buscando inspiração nas escrituras</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"></div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════ STORY ═══════════════ -->
+  <div id="screen-story" class="screen">
+    <div class="story-header">
+      <div class="story-title" id="story-title">Uma História Especial</div>
+      <div class="story-meta" id="story-meta">Para Lívia ✦ hoje</div>
+      <div class="story-divider"></div>
+    </div>
+
+    <div class="story-body" id="story-body"></div>
+  </div>
+
+  <!-- Footer outside scroll so it's always visible -->
+  <div class="story-footer" id="story-footer" style="display:none">
+    <button class="btn-back" onclick="showScreen('home')">🏠 Início</button>
+    <button class="btn-new"  onclick="generateStory()">✨ Nova história</button>
+  </div>
+
+
+  <!-- ═══════════════ SETTINGS ═══════════════ -->
+  <div id="screen-settings" class="screen">
+    <div class="settings-header">
+      <button class="back-btn" onclick="showScreen('home')">‹</button>
+      <div class="settings-title">Configurações</div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-label">🔑 Chave da API — Anthropic</div>
+      <div class="s-row">
+        <input type="password" id="set-apikey"
+               placeholder="sk-ant-api03-..."
+               autocomplete="off"
+               style="width:100%;text-align:left">
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-label">👧 Criança</div>
+      <div class="s-row">
+        <label>Nome</label>
+        <input type="text" id="set-name" value="Lívia">
+      </div>
+      <div class="s-row">
+        <label>Idade</label>
+        <select id="set-age">
+          <option value="4">4 anos</option>
+          <option value="5">5 anos</option>
+          <option value="6">6 anos</option>
+          <option value="7">7 anos</option>
+          <option value="8" selected>8 anos</option>
+          <option value="9">9 anos</option>
+          <option value="10">10 anos</option>
+          <option value="11">11 anos</option>
+          <option value="12">12 anos</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-label">📚 História</div>
+      <div class="s-row">
+        <label>Tipo</label>
+        <select id="set-type">
+          <option value="bíblicas" selected>Histórias Bíblicas</option>
+          <option value="contos de fadas">Contos de Fadas</option>
+          <option value="fábulas com animais">Fábulas com Animais</option>
+          <option value="aventuras na natureza">Aventuras na Natureza</option>
+        </select>
+      </div>
+      <div class="s-row">
+        <label>Tom</label>
+        <select id="set-tone">
+          <option value="para-dormir" selected>Para dormir 🌙</option>
+          <option value="animado">Animado 🎉</option>
+          <option value="educativo">Educativo 📚</option>
+        </select>
+      </div>
+      <div class="s-row">
+        <label>Duração</label>
+        <select id="set-duration">
+          <option value="750">5 minutos</option>
+          <option value="1500">10 minutos</option>
+          <option value="2500" selected>15 minutos</option>
+          <option value="3300">20 minutos</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-label">🤖 Modelo de IA</div>
+      <div class="s-row">
+        <label>Modelo</label>
+        <select id="set-model">
+          <option value="claude-3-5-haiku-20241022" selected>Haiku — rápido e econômico</option>
+          <option value="claude-3-5-sonnet-20241022">Sonnet — melhor qualidade</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-save" onclick="saveSettings()">💾 Salvar configurações</button>
+  </div>
+
+</div><!-- /#app -->
+
+
+<script>
+/* ============================================================
+   STARS
+   ============================================================ */
+(function () {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 95; i++) {
+    const el = document.createElement('div');
+    el.className = 'star';
+    const sz  = (Math.random() * 2.1 + 0.5).toFixed(1);
+    const lo  = (Math.random() * 0.15 + 0.04).toFixed(2);
+    const dur = (Math.random() * 3 + 2).toFixed(1);
+    const del = -(Math.random() * 6).toFixed(1);
+    el.style.cssText =
+      `width:${sz}px;height:${sz}px;` +
+      `left:${(Math.random()*100).toFixed(2)}%;` +
+      `top:${(Math.random()*100).toFixed(2)}%;` +
+      `--d:${dur}s;--dl:${del}s;--lo:${lo}`;
+    container.appendChild(el);
+  }
+}());
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + name);
+  if (target) { target.classList.add('active'); target.scrollTop = 0; }
+
+  // Story footer visibility
+  const footer = document.getElementById('story-footer');
+  footer.style.display = (name === 'story') ? 'flex' : 'none';
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+const DEFAULTS = {
+  apiKey:   '',
+  name:     'Lívia',
+  age:      '8',
+  type:     'bíblicas',
+  tone:     'para-dormir',
+  duration: '2500',
+  model:    'claude-3-5-haiku-20241022'
+};
+
+function getSettings() {
+  try {
+    return Object.assign({}, DEFAULTS,
+      JSON.parse(localStorage.getItem('hlivia') || '{}'));
+  } catch { return Object.assign({}, DEFAULTS); }
+}
+
+function openSettings() {
+  const s = getSettings();
+  document.getElementById('set-apikey').value   = s.apiKey;
+  document.getElementById('set-name').value     = s.name;
+  document.getElementById('set-age').value      = s.age;
+  document.getElementById('set-type').value     = s.type;
+  document.getElementById('set-tone').value     = s.tone;
+  document.getElementById('set-duration').value = s.duration;
+  document.getElementById('set-model').value    = s.model;
+  showScreen('settings');
+}
+
+function saveSettings() {
+  const s = {
+    apiKey:   document.getElementById('set-apikey').value.trim(),
+    name:     document.getElementById('set-name').value.trim() || 'Lívia',
+    age:      document.getElementById('set-age').value,
+    type:     document.getElementById('set-type').value,
+    tone:     document.getElementById('set-tone').value,
+    duration: document.getElementById('set-duration').value,
+    model:    document.getElementById('set-model').value
+  };
+  localStorage.setItem('hlivia', JSON.stringify(s));
+  refreshBadge(s);
+  checkKey(s);
+  showToast('✅ Configurações salvas!');
+  setTimeout(() => showScreen('home'), 950);
+}
+
+const TYPE_LABEL = {
+  'bíblicas':              '📖 Bíblicas',
+  'contos de fadas':       '🧚 Contos de Fadas',
+  'fábulas com animais':   '🐾 Fábulas',
+  'aventuras na natureza': '🌿 Natureza'
+};
+const TONE_LABEL = {
+  'para-dormir': '🌙 Para dormir',
+  'animado':     '🎉 Animado',
+  'educativo':   '📚 Educativo'
+};
+const DUR_LABEL  = { '750':'⏱ 5 min','1500':'⏱ 10 min','2500':'⏱ 15 min','3300':'⏱ 20 min' };
+
+function refreshBadge(s) {
+  document.getElementById('config-badge').innerHTML =
+    `<span>${TYPE_LABEL[s.type] || s.type}</span>` +
+    `<span>${TONE_LABEL[s.tone] || s.tone}</span>` +
+    `<span>${DUR_LABEL[s.duration] || ''}</span>`;
+}
+function checkKey(s) {
+  document.getElementById('api-notice').style.display = s.apiKey ? 'none' : 'block';
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let _toastTimer;
+function showToast(msg) {
+  clearTimeout(_toastTimer);
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+}
+
+/* ============================================================
+   BUILD PROMPT
+   ============================================================ */
+function buildPrompt(s) {
+  const words = parseInt(s.duration, 10);
+
+  const toneText = {
+    'para-dormir':
+      'suave, tranquilo e gradualmente mais calmo — perfeito para induzir ao sono. ' +
+      'Use ritmo lento, descrições serenas de paisagens, céu noturno e luz suave. ' +
+      'Termine com a personagem encontrando paz profunda e entrando num sono abençoado.',
+    'animado':
+      'animado, divertido e cheio de energia, com situações engraçadas e aventuras empolgantes.',
+    'educativo':
+      'educativo, com uma lição de moral clara, construtiva e emocionante ao final.'
+  }[s.tone] || 'suave e tranquilo';
+
+  const system =
+`Você é um contador de histórias especializado em ${s.type} para crianças, com profundo conhecimento das Sagradas Escrituras e habilidade especial de criar narrativas envolventes e adequadas para cada faixa etária.
+
+Crie uma história para ${s.name}, uma criança de ${s.age} anos.
+
+Diretrizes:
+- Tipo: ${s.type}
+- Tom: ${toneText}
+- Extensão: aproximadamente ${words} palavras
+- Idioma: português brasileiro, vocabulário adequado para ${s.age} anos
+- Cada história deve ser completamente original e diferente — varie personagens, episódios e cenários
+- Inclua valores como bondade, fé, amor, coragem e esperança
+- Use descrições ricas e poéticas, adequadas para a imaginação infantil
+
+Formato obrigatório:
+1. Primeira linha: título da história entre ** (ex: **O Pequeno Davi e as Estrelas da Noite**)
+2. Linha em branco
+3. Texto da história em parágrafos separados por linha em branco
+4. Nenhum texto ou comentário após o final da história`;
+
+  const user = `Gere a história de hoje para ${s.name}. Seja criativo e surpreendente — que ela seja única!`;
+
+  return { system, user };
+}
+
+/* ============================================================
+   GENERATE STORY
+   ============================================================ */
+async function generateStory() {
+  const s = getSettings();
+
+  if (!s.apiKey) {
+    openSettings();
+    setTimeout(() => showToast('⚠️ Insira sua chave de API e salve'), 350);
+    return;
+  }
+
+  // Prepare story screen state
+  document.getElementById('story-title').textContent = '✨ Criando sua história...';
+  document.getElementById('story-meta').textContent  =
+    `Para ${s.name} ✦ ${new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}`;
+  document.getElementById('story-body').innerHTML = '';
+
+  showScreen('loading');
+
+  const { system, user } = buildPrompt(s);
+  const MAX  = { '750':1500,'1500':2800,'2500':4096,'3300':5500 };
+  const maxT = MAX[s.duration] || 4096;
+
+  let fullText = '';
+  let switched = false;
+  let cursorEl = null;
+  const storyBody = document.getElementById('story-body');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': s.apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model:      s.model,
+        max_tokens: maxT,
+        stream:     true,
+        system,
+        messages: [{ role: 'user', content: user }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'HTTP ' + res.status);
+    }
+
+    const reader  = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop(); // keep incomplete line in buffer
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const raw = line.slice(6).trim();
+        if (!raw || raw === '[DONE]') continue;
+
+        let json;
+        try { json = JSON.parse(raw); } catch { continue; }
+
+        if (json.type === 'content_block_delta' && json.delta?.type === 'text_delta') {
+          fullText += json.delta.text;
+
+          // Switch from loading → story screen on first real content
+          if (!switched && fullText.length > 45) {
+            switched = true;
+            showScreen('story');
+            // Add blinking cursor
+            cursorEl = document.createElement('span');
+            cursorEl.className = 'cursor';
+            storyBody.appendChild(cursorEl);
+          }
+
+          if (switched) {
+            // Update text node that lives before the cursor
+            let textNode = null;
+            for (const node of storyBody.childNodes) {
+              if (node.nodeType === Node.TEXT_NODE) { textNode = node; break; }
+            }
+            if (textNode) {
+              textNode.textContent = fullText;
+            } else {
+              storyBody.insertBefore(document.createTextNode(fullText), cursorEl);
+            }
+            // Scroll to bottom while streaming
+            const scr = document.getElementById('screen-story');
+            scr.scrollTop = scr.scrollHeight;
+          }
+        }
+      }
+    }
+
+    // ── Stream finished ──
+    if (cursorEl) cursorEl.remove();
+
+    // Extract title (first **…** block)
+    const titleMatch = fullText.match(/^\*\*([\s\S]*?)\*\*/);
+    let title    = `Boa noite, ${s.name} ✨`;
+    let bodyText = fullText.trim();
+
+    if (titleMatch) {
+      title    = titleMatch[1].trim();
+      bodyText = fullText.replace(/^\*\*[\s\S]*?\*\*\n?/, '').trim();
+    }
+
+    document.getElementById('story-title').textContent = title;
+    storyBody.textContent = bodyText;
+
+    if (!switched) showScreen('story');
+    document.getElementById('screen-story').scrollTop = 0;
+
+  } catch (err) {
+    showScreen('home');
+    console.error(err);
+
+    const m = (err.message || '').toLowerCase();
+    let msg = '❌ Erro ao gerar história';
+    if (m.includes('401') || m.includes('authentication') || m.includes('api_key'))
+      msg = '❌ Chave de API inválida — verifique nas configurações';
+    else if (m.includes('429'))
+      msg = '⏳ Muitas requisições — aguarde um momento';
+    else if (m.includes('network') || m.includes('failed to fetch'))
+      msg = '📶 Sem conexão com a internet';
+    else if (err.message)
+      msg = '❌ ' + err.message.slice(0, 65);
+
+    showToast(msg);
+  }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init() {
+  const s = getSettings();
+  refreshBadge(s);
+  checkKey(s);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () =>
+      navigator.serviceWorker.register('sw.js').catch(() => {})
+    );
+  }
+}());
+</script>
+</body>
+</html>
