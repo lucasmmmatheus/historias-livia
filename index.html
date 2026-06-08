@@ -118,10 +118,7 @@
       font-family: 'Fleur De Leah', cursive;
       font-size: 3.4rem;
       line-height: 1.05;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: var(--violet);
       filter: drop-shadow(0 0 18px rgba(168,85,247,.35));
     }
     .app-sub {
@@ -129,21 +126,6 @@
       font-size: .82rem;
       color: var(--dim);
       letter-spacing: .05em;
-    }
-
-    .config-badge {
-      display: flex;
-      gap: .5rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .config-badge span {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 2rem;
-      padding: .28rem .75rem;
-      font-size: .72rem;
-      color: #c4b5fd;
     }
 
     /* API notice */
@@ -331,10 +313,7 @@
       font-family: 'Fleur De Leah', cursive;
       font-size: 2.3rem;
       line-height: 1.2;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: var(--violet);
       filter: drop-shadow(0 0 14px rgba(168,85,247,.3));
     }
 
@@ -354,8 +333,8 @@
 
     .story-body {
       font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-      font-size: 1.18rem;
-      line-height: 1.95;
+      font-size: 1.34rem;
+      line-height: 1.65;
       color: #ede7fb;
       white-space: pre-wrap;
       word-break: break-word;
@@ -442,10 +421,7 @@
 
     .settings-title {
       font-size: 1.15rem; font-weight: 600;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: var(--violet);
     }
 
     .s-section {
@@ -549,12 +525,6 @@
     <div>
       <div class="app-title">Histórias da Lívia</div>
       <div class="app-sub">histórias bíblicas para sonhos abençoados</div>
-    </div>
-
-    <div class="config-badge" id="config-badge">
-      <span>📖 Bíblicas</span>
-      <span>🌙 Para dormir</span>
-      <span>⏱ 15 min</span>
     </div>
 
     <div class="api-notice" id="api-notice" style="display:none">
@@ -740,11 +710,17 @@ const DEFAULTS = {
   model:    'claude-haiku-4-5'
 };
 
+const VALID_MODELS = ['claude-haiku-4-5', 'claude-sonnet-4-6'];
+
 function getSettings() {
+  let s;
   try {
-    return Object.assign({}, DEFAULTS,
+    s = Object.assign({}, DEFAULTS,
       JSON.parse(localStorage.getItem('hlivia') || '{}'));
-  } catch { return Object.assign({}, DEFAULTS); }
+  } catch { s = Object.assign({}, DEFAULTS); }
+  // Descarta IDs de modelo antigos/retirados guardados no localStorage
+  if (!VALID_MODELS.includes(s.model)) s.model = DEFAULTS.model;
+  return s;
 }
 
 function openSettings() {
@@ -770,31 +746,11 @@ function saveSettings() {
     model:    document.getElementById('set-model').value
   };
   localStorage.setItem('hlivia', JSON.stringify(s));
-  refreshBadge(s);
   checkKey(s);
   showToast('✅ Configurações salvas!');
   setTimeout(() => showScreen('home'), 950);
 }
 
-const TYPE_LABEL = {
-  'bíblicas':              '📖 Bíblicas',
-  'contos de fadas':       '🧚 Contos de Fadas',
-  'fábulas com animais':   '🐾 Fábulas',
-  'aventuras na natureza': '🌿 Natureza'
-};
-const TONE_LABEL = {
-  'para-dormir': '🌙 Para dormir',
-  'animado':     '🎉 Animado',
-  'educativo':   '📚 Educativo'
-};
-const DUR_LABEL  = { '750':'⏱ 5 min','1500':'⏱ 10 min','2500':'⏱ 15 min','3300':'⏱ 20 min' };
-
-function refreshBadge(s) {
-  document.getElementById('config-badge').innerHTML =
-    `<span>${TYPE_LABEL[s.type] || s.type}</span>` +
-    `<span>${TONE_LABEL[s.tone] || s.tone}</span>` +
-    `<span>${DUR_LABEL[s.duration] || ''}</span>`;
-}
 function checkKey(s) {
   document.getElementById('api-notice').style.display = s.apiKey ? 'none' : 'block';
 }
@@ -877,10 +833,69 @@ async function generateStory() {
   const MAX  = { '750':1500,'1500':2800,'2500':4096,'3300':5500 };
   const maxT = MAX[s.duration] || 4096;
 
-  let fullText = '';
-  let switched = false;
-  let cursorEl = null;
   const storyBody = document.getElementById('story-body');
+
+  // ── Estado da datilografia (escrita) separado da chegada de dados (rede) ──
+  let fullText   = '';     // tudo o que já chegou da API
+  let shown      = 0;      // nº de caracteres já exibidos na tela
+  let switched   = false;  // já trocou loading → story?
+  let streamDone = false;  // a rede terminou de enviar?
+  let rafId      = null;   // id do loop de animação (null = parado)
+  let cursorEl   = null;
+  let textNode   = null;
+
+  // Monta a tela da história e começa a datilografar
+  function startStory() {
+    switched = true;
+    showScreen('story');
+    textNode = document.createTextNode('');
+    storyBody.appendChild(textNode);
+    cursorEl = document.createElement('span');
+    cursorEl.className = 'cursor';
+    storyBody.appendChild(cursorEl);
+    if (rafId === null) rafId = requestAnimationFrame(typeTick);
+  }
+
+  // Revela alguns caracteres por frame — SEM rolar a página
+  function typeTick() {
+    const backlog = fullText.length - shown;
+    if (backlog <= 0) {
+      rafId = null;
+      if (streamDone) finalizeStory();
+      return;
+    }
+    // ~1 caractere por frame; acelera levemente se o buffer cresce muito,
+    // para não ficar minutos atrás quando o stream terminar
+    let step = 1;
+    if (backlog > 60)  step = 2;
+    if (backlog > 200) step = Math.ceil(backlog / 100);
+    shown = Math.min(fullText.length, shown + step);
+    textNode.textContent = fullText.slice(0, shown);
+    rafId = requestAnimationFrame(typeTick);
+  }
+
+  // Mantém o loop de datilografia rodando enquanto houver texto a exibir
+  function pump() {
+    if (switched && rafId === null && fullText.length > shown) {
+      rafId = requestAnimationFrame(typeTick);
+    }
+  }
+
+  // Finaliza: remove cursor, extrai o título e fixa o corpo limpo (sem mexer na rolagem)
+  function finalizeStory() {
+    if (cursorEl) { cursorEl.remove(); cursorEl = null; }
+
+    const titleMatch = fullText.match(/^\*\*([\s\S]*?)\*\*/);
+    let title    = `Boa noite, ${s.name} ✨`;
+    let bodyText = fullText.trim();
+    if (titleMatch) {
+      title    = titleMatch[1].trim();
+      bodyText = fullText.replace(/^\*\*[\s\S]*?\*\*\n?/, '').trim();
+    }
+    document.getElementById('story-title').textContent = title;
+    storyBody.textContent = bodyText;
+    // NÃO redefine scrollTop — a posição da rolagem é controlada pelo usuário
+  }
 
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -928,53 +943,28 @@ async function generateStory() {
         if (json.type === 'content_block_delta' && json.delta?.type === 'text_delta') {
           fullText += json.delta.text;
 
-          // Switch from loading → story screen on first real content
-          if (!switched && fullText.length > 45) {
-            switched = true;
-            showScreen('story');
-            // Add blinking cursor
-            cursorEl = document.createElement('span');
-            cursorEl.className = 'cursor';
-            storyBody.appendChild(cursorEl);
-          }
-
-          if (switched) {
-            // Update text node that lives before the cursor
-            let textNode = null;
-            for (const node of storyBody.childNodes) {
-              if (node.nodeType === Node.TEXT_NODE) { textNode = node; break; }
-            }
-            if (textNode) {
-              textNode.textContent = fullText;
-            } else {
-              storyBody.insertBefore(document.createTextNode(fullText), cursorEl);
-            }
-            // Scroll to bottom while streaming
-            const scr = document.getElementById('screen-story');
-            scr.scrollTop = scr.scrollHeight;
+          // Troca loading → story assim que chega o primeiro conteúdo
+          if (!switched && fullText.length > 0) {
+            startStory();
+          } else {
+            pump(); // garante que a datilografia continue acompanhando
           }
         }
       }
     }
 
     // ── Stream finished ──
-    if (cursorEl) cursorEl.remove();
-
-    // Extract title (first **…** block)
-    const titleMatch = fullText.match(/^\*\*([\s\S]*?)\*\*/);
-    let title    = `Boa noite, ${s.name} ✨`;
-    let bodyText = fullText.trim();
-
-    if (titleMatch) {
-      title    = titleMatch[1].trim();
-      bodyText = fullText.replace(/^\*\*[\s\S]*?\*\*\n?/, '').trim();
+    streamDone = true;
+    if (!switched) {
+      // História curtíssima que nunca acionou a troca de tela
+      switched = true;
+      showScreen('story');
+      finalizeStory();
+    } else if (rafId === null) {
+      // Datilografia já alcançou o fim do texto → finaliza agora
+      finalizeStory();
     }
-
-    document.getElementById('story-title').textContent = title;
-    storyBody.textContent = bodyText;
-
-    if (!switched) showScreen('story');
-    document.getElementById('screen-story').scrollTop = 0;
+    // Caso contrário, typeTick chama finalizeStory() ao esvaziar o buffer
 
   } catch (err) {
     showScreen('home');
@@ -1000,7 +990,6 @@ async function generateStory() {
    ============================================================ */
 (function init() {
   const s = getSettings();
-  refreshBadge(s);
   checkKey(s);
 
   if ('serviceWorker' in navigator) {
