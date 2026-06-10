@@ -1,4 +1,4 @@
-const CACHE = 'historias-livia-v3';
+const CACHE = 'historias-livia-v4';
 const PRECACHE = ['./index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -21,7 +21,17 @@ self.addEventListener('fetch', e => {
       e.request.url.includes('fonts.googleapis.com') ||
       e.request.url.includes('fonts.gstatic.com')) return;
 
+  // Network-first: atualizações do app aparecem na hora;
+  // o cache só é usado como fallback quando estiver offline
   e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request))
+    fetch(e.request)
+      .then(res => {
+        if (res.ok && e.request.method === 'GET') {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(e.request))
   );
 });

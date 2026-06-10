@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fleur+De+Leah&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 
   <style>
     /* ===================== RESET ===================== */
@@ -24,7 +24,8 @@
       --blue:    #1e3a8a;
       --purple:  #7c3aed;
       --violet:  #a855f7;
-      --gold:    #fbbf24;
+      --lavender:#c4b5fd;
+      --gold:    #e8c987;
       --gold-lt: #fde68a;
       --text:    #f5f0ff;
       --dim:     #94a3b8;
@@ -43,6 +44,9 @@
       -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
     }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
 
     /* ===================== STARS ===================== */
     #stars {
@@ -60,7 +64,7 @@
     }
     @keyframes twinkle {
       0%,100% { opacity: var(--lo,.1); transform: scale(1); }
-      50%      { opacity: 1;           transform: scale(1.5); }
+      50%      { opacity: .85;         transform: scale(1.3); }
     }
 
     /* ===================== APP ===================== */
@@ -103,23 +107,25 @@
     }
 
     .moon-icon {
-      font-size: 5.5rem;
-      line-height: 1;
       display: block;
-      filter: drop-shadow(0 0 28px rgba(251,191,36,.55));
-      animation: float 5s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(232,201,135,.35));
+      animation: float 6s ease-in-out infinite;
     }
     @keyframes float {
-      0%,100% { transform: translateY(0)   rotate(-6deg); }
-      50%      { transform: translateY(-14px) rotate(6deg); }
+      0%,100% { transform: translateY(0)    rotate(-3deg); }
+      50%      { transform: translateY(-8px) rotate(3deg); }
     }
 
     .app-title {
-      font-family: 'Fleur De Leah', cursive;
-      font-size: 3.4rem;
-      line-height: 1.05;
-      color: var(--violet);
-      filter: drop-shadow(0 0 18px rgba(168,85,247,.35));
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 1.55rem;
+      line-height: 1.5;
+      text-transform: uppercase;
+      letter-spacing: .3em;
+      padding-left: .3em;
+      color: var(--lavender);
+      filter: drop-shadow(0 0 12px rgba(196,181,253,.22));
     }
     .app-sub {
       margin-top: .3rem;
@@ -146,21 +152,25 @@
     .btn-generate {
       width: 100%;
       max-width: 320px;
-      background: var(--grad);
-      color: #fff;
-      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border: 1px solid rgba(168,85,247,.4);
       border-radius: 2rem;
-      padding: 1.1rem 2rem;
-      font-size: 1.05rem;
-      font-weight: 600;
+      padding: 1.05rem 2rem;
+      font-size: 1rem;
+      font-weight: 500;
       cursor: pointer;
-      letter-spacing: .01em;
-      box-shadow: 0 0 32px rgba(124,58,237,.45), 0 4px 20px rgba(0,0,0,.5);
-      transition: transform .15s, box-shadow .15s;
+      letter-spacing: .02em;
+      box-shadow: 0 0 22px rgba(124,58,237,.15);
+      transition: transform .15s, background .2s;
     }
     .btn-generate:active {
       transform: scale(.97);
-      box-shadow: 0 0 12px rgba(124,58,237,.25);
+      background: rgba(255,255,255,.08);
     }
 
     /* Settings link */
@@ -172,6 +182,9 @@
       letter-spacing: .04em;
       cursor: pointer;
       padding: .2rem .4rem;
+      display: flex;
+      align-items: center;
+      gap: .35rem;
       transition: color .2s;
     }
     .settings-link:hover { color: var(--text); }
@@ -242,14 +255,6 @@
         0 39px 0 rgba(255,255,255,.16),
         0 52px 0 rgba(255,255,255,.2);
     }
-    .page-right::after {
-      content: '✝';
-      position: absolute;
-      top: 6px; right: 10px;
-      font-size: 13px;
-      color: rgba(255,255,255,.35);
-    }
-
     @keyframes page-flip {
       0%,18%   { transform: rotateY(0deg); }
       48%,52%  { transform: rotateY(-155deg); }
@@ -307,14 +312,23 @@
       gap: 1rem;
     }
 
-    .story-header { text-align: center; }
+    .story-header {
+      text-align: center;
+      width: 100%;
+      max-width: 620px;
+      margin-inline: auto;
+    }
 
     .story-title {
-      font-family: 'Fleur De Leah', cursive;
-      font-size: 2.3rem;
-      line-height: 1.2;
-      color: var(--violet);
-      filter: drop-shadow(0 0 14px rgba(168,85,247,.3));
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 1.05rem;
+      line-height: 1.9;
+      text-transform: uppercase;
+      letter-spacing: .22em;
+      padding-left: .22em;
+      color: var(--lavender);
+      filter: drop-shadow(0 0 10px rgba(196,181,253,.18));
     }
 
     .story-meta {
@@ -326,9 +340,8 @@
 
     .story-divider {
       width: 50px; height: 1px;
-      background: var(--grad);
+      background: rgba(196,181,253,.3);
       margin: .9rem auto 0;
-      opacity: .45;
     }
 
     .story-body {
@@ -338,6 +351,9 @@
       color: #ede7fb;
       white-space: pre-wrap;
       word-break: break-word;
+      width: 100%;
+      max-width: 620px;
+      margin-inline: auto;
     }
 
     /* Blinking cursor during stream */
@@ -362,8 +378,14 @@
       padding: .8rem 1.5rem 1.4rem;
       background: linear-gradient(to top, #000 65%, transparent);
       display: flex;
-      gap: .8rem;
       z-index: 50;
+    }
+    .footer-inner {
+      display: flex;
+      gap: .8rem;
+      width: 100%;
+      max-width: 620px;
+      margin-inline: auto;
     }
 
     .btn-back {
@@ -382,17 +404,17 @@
 
     .btn-new {
       flex: 1;
-      background: var(--grad);
-      border: none;
-      color: #fff;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(168,85,247,.4);
+      color: var(--text);
       border-radius: 1.5rem;
       padding: .75rem 1.2rem;
       font-size: .9rem;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
-      transition: opacity .2s;
+      transition: background .2s;
     }
-    .btn-new:active { opacity: .8; }
+    .btn-new:active { background: rgba(255,255,255,.08); }
 
 
     /* ====================================================
@@ -409,6 +431,9 @@
       align-items: center;
       gap: .8rem;
       padding-bottom: 1.4rem;
+      width: 100%;
+      max-width: 560px;
+      margin-inline: auto;
     }
     .back-btn {
       background: none; border: none;
@@ -420,15 +445,20 @@
     .back-btn:hover { color: var(--text); }
 
     .settings-title {
-      font-size: 1.15rem; font-weight: 600;
-      color: var(--violet);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: .95rem; font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      color: var(--lavender);
     }
 
     .s-section {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 1rem;
-      margin-bottom: .9rem;
+      margin: 0 auto .9rem;
+      width: 100%;
+      max-width: 560px;
       overflow: hidden;
     }
     .s-label {
@@ -467,18 +497,26 @@
       font-size: .8rem;
     }
     .s-row select option { background: #0a0520; }
+    .s-row input:focus,
+    .s-row select:focus {
+      outline: none;
+      border-color: rgba(168,85,247,.5);
+    }
 
     .btn-save {
-      width: 100%; margin-top: .5rem;
-      background: var(--grad);
-      border: none; color: #fff;
+      display: block;
+      width: 100%; max-width: 560px;
+      margin: .5rem auto 0;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(168,85,247,.4); color: var(--text);
       border-radius: 1rem;
       padding: 1rem;
-      font-size: .98rem; font-weight: 600;
+      font-size: .95rem; font-weight: 500;
       cursor: pointer;
-      transition: opacity .2s;
+      box-shadow: 0 0 22px rgba(124,58,237,.12);
+      transition: background .2s;
     }
-    .btn-save:active { opacity: .8; }
+    .btn-save:active { background: rgba(255,255,255,.08); }
 
 
     /* ====================================================
@@ -520,7 +558,15 @@
 
   <!-- ═══════════════ HOME ═══════════════ -->
   <div id="screen-home" class="screen active">
-    <span class="moon-icon">🌙</span>
+    <svg class="moon-icon" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+      <defs>
+        <mask id="crescent-hero">
+          <rect width="84" height="84" fill="white"/>
+          <circle cx="57" cy="31" r="25.5" fill="black"/>
+        </mask>
+      </defs>
+      <circle cx="42" cy="42" r="30" fill="var(--gold)" mask="url(#crescent-hero)"/>
+    </svg>
 
     <div>
       <div class="app-title">Histórias da Lívia</div>
@@ -528,15 +574,22 @@
     </div>
 
     <div class="api-notice" id="api-notice" style="display:none">
-      <strong>⚠️ Chave de API necessária</strong>
+      <strong>Chave de API necessária</strong>
       Toque em "configurações" abaixo, insira sua chave da Anthropic e salve para começar.
     </div>
 
     <button class="btn-generate" onclick="generateStory()">
-      🌙 &nbsp;Gerar a história de hoje
+      <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><defs><mask id="crescent-btn"><rect width="48" height="48" fill="white"/><circle cx="32.5" cy="17.5" r="14.5" fill="black"/></mask></defs><circle cx="24" cy="24" r="17" fill="var(--gold)" mask="url(#crescent-btn)"/></svg>
+      Gerar a história de hoje
     </button>
 
-    <button class="settings-link" onclick="openSettings()">⚙ configurações</button>
+    <button class="settings-link" onclick="openSettings()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"/>
+        <path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.3 5.7l-1.7 1.7M7.4 16.6l-1.7 1.7M18.3 18.3l-1.7-1.7M7.4 7.4L5.7 5.7"/>
+      </svg>
+      configurações
+    </button>
   </div>
 
 
@@ -571,8 +624,10 @@
 
   <!-- Footer outside scroll so it's always visible -->
   <div class="story-footer" id="story-footer" style="display:none">
-    <button class="btn-back" onclick="showScreen('home')">🏠 Início</button>
-    <button class="btn-new"  onclick="generateStory()">✨ Nova história</button>
+    <div class="footer-inner">
+      <button class="btn-back" onclick="showScreen('home')">Início</button>
+      <button class="btn-new"  onclick="generateStory()">Nova história</button>
+    </div>
   </div>
 
 
@@ -584,7 +639,7 @@
     </div>
 
     <div class="s-section">
-      <div class="s-label">🔑 Chave da API — Anthropic</div>
+      <div class="s-label">Chave da API — Anthropic</div>
       <div class="s-row">
         <input type="password" id="set-apikey"
                placeholder="sk-ant-api03-..."
@@ -594,7 +649,7 @@
     </div>
 
     <div class="s-section">
-      <div class="s-label">👧 Criança</div>
+      <div class="s-label">Criança</div>
       <div class="s-row">
         <label>Nome</label>
         <input type="text" id="set-name" value="Lívia">
@@ -616,7 +671,7 @@
     </div>
 
     <div class="s-section">
-      <div class="s-label">📚 História</div>
+      <div class="s-label">História</div>
       <div class="s-row">
         <label>Tipo</label>
         <select id="set-type">
@@ -629,9 +684,9 @@
       <div class="s-row">
         <label>Tom</label>
         <select id="set-tone">
-          <option value="para-dormir" selected>Para dormir 🌙</option>
-          <option value="animado">Animado 🎉</option>
-          <option value="educativo">Educativo 📚</option>
+          <option value="para-dormir" selected>Para dormir</option>
+          <option value="animado">Animado</option>
+          <option value="educativo">Educativo</option>
         </select>
       </div>
       <div class="s-row">
@@ -646,7 +701,7 @@
     </div>
 
     <div class="s-section">
-      <div class="s-label">🤖 Modelo de IA</div>
+      <div class="s-label">Modelo de IA</div>
       <div class="s-row">
         <label>Modelo</label>
         <select id="set-model">
@@ -656,7 +711,7 @@
       </div>
     </div>
 
-    <button class="btn-save" onclick="saveSettings()">💾 Salvar configurações</button>
+    <button class="btn-save" onclick="saveSettings()">Salvar configurações</button>
   </div>
 
 </div><!-- /#app -->
@@ -668,7 +723,7 @@
    ============================================================ */
 (function () {
   const container = document.getElementById('stars');
-  for (let i = 0; i < 95; i++) {
+  for (let i = 0; i < 60; i++) {
     const el = document.createElement('div');
     el.className = 'star';
     const sz  = (Math.random() * 2.1 + 0.5).toFixed(1);
@@ -747,7 +802,7 @@ function saveSettings() {
   };
   localStorage.setItem('hlivia', JSON.stringify(s));
   checkKey(s);
-  showToast('✅ Configurações salvas!');
+  showToast('Configurações salvas');
   setTimeout(() => showScreen('home'), 950);
 }
 
@@ -817,12 +872,12 @@ async function generateStory() {
 
   if (!s.apiKey) {
     openSettings();
-    setTimeout(() => showToast('⚠️ Insira sua chave de API e salve'), 350);
+    setTimeout(() => showToast('Insira sua chave de API e salve'), 350);
     return;
   }
 
   // Prepare story screen state
-  document.getElementById('story-title').textContent = '✨ Criando sua história...';
+  document.getElementById('story-title').textContent = 'Criando sua história…';
   document.getElementById('story-meta').textContent  =
     `Para ${s.name} ✦ ${new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}`;
   document.getElementById('story-body').innerHTML = '';
@@ -836,13 +891,32 @@ async function generateStory() {
   const storyBody = document.getElementById('story-body');
 
   // ── Estado da datilografia (escrita) separado da chegada de dados (rede) ──
-  let fullText   = '';     // tudo o que já chegou da API
-  let shown      = 0;      // nº de caracteres já exibidos na tela
+  let fullText   = '';     // tudo o que já chegou da API (inclui o **título**)
+  let bodyOffset = -1;     // índice onde o corpo começa em fullText (-1 = título pendente)
+  let shown      = 0;      // nº de caracteres DO CORPO já exibidos na tela
   let switched   = false;  // já trocou loading → story?
   let streamDone = false;  // a rede terminou de enviar?
   let rafId      = null;   // id do loop de animação (null = parado)
   let cursorEl   = null;
   let textNode   = null;
+
+  // Extrai o **título** assim que ele termina de chegar no stream —
+  // o cabeçalho recebe o título imediatamente (na fonte certa) e o corpo
+  // datilografado nunca mostra os asteriscos
+  function resolveTitle() {
+    const m = fullText.match(/^\s*\*\*([^*]+)\*\*[ \t]*\n*/);
+    if (m) {
+      document.getElementById('story-title').textContent = m[1].trim();
+      bodyOffset = m[0].length;
+    } else if (
+      (fullText.length > 150 && !fullText.trimStart().startsWith('**')) ||
+      fullText.length > 400
+    ) {
+      // O modelo não mandou título no formato esperado — segue sem ele
+      document.getElementById('story-title').textContent = `Boa noite, ${s.name}`;
+      bodyOffset = 0;
+    }
+  }
 
   // Monta a tela da história e começa a datilografar
   function startStory() {
@@ -856,9 +930,10 @@ async function generateStory() {
     if (rafId === null) rafId = requestAnimationFrame(typeTick);
   }
 
-  // Revela alguns caracteres por frame — SEM rolar a página
+  // Revela alguns caracteres do corpo por frame — SEM rolar a página
   function typeTick() {
-    const backlog = fullText.length - shown;
+    const bodyLen = fullText.length - bodyOffset;
+    const backlog = bodyLen - shown;
     if (backlog <= 0) {
       rafId = null;
       if (streamDone) finalizeStory();
@@ -869,14 +944,14 @@ async function generateStory() {
     let step = 1;
     if (backlog > 60)  step = 2;
     if (backlog > 200) step = Math.ceil(backlog / 100);
-    shown = Math.min(fullText.length, shown + step);
-    textNode.textContent = fullText.slice(0, shown);
+    shown = Math.min(bodyLen, shown + step);
+    textNode.textContent = fullText.slice(bodyOffset, bodyOffset + shown);
     rafId = requestAnimationFrame(typeTick);
   }
 
   // Mantém o loop de datilografia rodando enquanto houver texto a exibir
   function pump() {
-    if (switched && rafId === null && fullText.length > shown) {
+    if (switched && rafId === null && fullText.length - bodyOffset > shown) {
       rafId = requestAnimationFrame(typeTick);
     }
   }
@@ -885,12 +960,12 @@ async function generateStory() {
   function finalizeStory() {
     if (cursorEl) { cursorEl.remove(); cursorEl = null; }
 
-    const titleMatch = fullText.match(/^\*\*([\s\S]*?)\*\*/);
-    let title    = `Boa noite, ${s.name} ✨`;
+    const titleMatch = fullText.match(/^\s*\*\*([\s\S]*?)\*\*/);
+    let title    = `Boa noite, ${s.name}`;
     let bodyText = fullText.trim();
     if (titleMatch) {
       title    = titleMatch[1].trim();
-      bodyText = fullText.replace(/^\*\*[\s\S]*?\*\*\n?/, '').trim();
+      bodyText = fullText.replace(/^\s*\*\*[\s\S]*?\*\*[ \t]*\n*/, '').trim();
     }
     document.getElementById('story-title').textContent = title;
     storyBody.textContent = bodyText;
@@ -943,8 +1018,10 @@ async function generateStory() {
         if (json.type === 'content_block_delta' && json.delta?.type === 'text_delta') {
           fullText += json.delta.text;
 
-          // Troca loading → story assim que chega o primeiro conteúdo
-          if (!switched && fullText.length > 0) {
+          if (bodyOffset < 0) resolveTitle();
+
+          // Troca loading → story quando o título está resolvido e há corpo para exibir
+          if (!switched && bodyOffset >= 0 && fullText.length > bodyOffset) {
             startStory();
           } else {
             pump(); // garante que a datilografia continue acompanhando
@@ -971,15 +1048,15 @@ async function generateStory() {
     console.error(err);
 
     const m = (err.message || '').toLowerCase();
-    let msg = '❌ Erro ao gerar história';
+    let msg = 'Erro ao gerar história';
     if (m.includes('401') || m.includes('authentication') || m.includes('api_key'))
-      msg = '❌ Chave de API inválida — verifique nas configurações';
+      msg = 'Chave de API inválida — verifique nas configurações';
     else if (m.includes('429'))
-      msg = '⏳ Muitas requisições — aguarde um momento';
+      msg = 'Muitas requisições — aguarde um momento';
     else if (m.includes('network') || m.includes('failed to fetch'))
-      msg = '📶 Sem conexão com a internet';
+      msg = 'Sem conexão com a internet';
     else if (err.message)
-      msg = '❌ ' + err.message.slice(0, 65);
+      msg = err.message.slice(0, 70);
 
     showToast(msg);
   }
