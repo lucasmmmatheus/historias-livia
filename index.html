@@ -479,7 +479,8 @@
     .s-row label { font-size: .88rem; color: var(--text); flex-shrink: 0; }
 
     .s-row input,
-    .s-row select {
+    .s-row select,
+    .s-row textarea {
       background: rgba(255,255,255,.06);
       border: 1px solid var(--border);
       border-radius: .5rem;
@@ -491,6 +492,14 @@
       -webkit-appearance: none;
       appearance: none;
     }
+    .s-row textarea {
+      text-align: left;
+      font-family: inherit;
+      line-height: 1.45;
+      min-height: 72px;
+      resize: vertical;
+      padding: .5rem .6rem;
+    }
     .s-row input[type="password"] {
       text-align: left;
       font-family: monospace;
@@ -498,7 +507,8 @@
     }
     .s-row select option { background: #0a0520; }
     .s-row input:focus,
-    .s-row select:focus {
+    .s-row select:focus,
+    .s-row textarea:focus {
       outline: none;
       border-color: rgba(168,85,247,.5);
     }
@@ -711,6 +721,14 @@
       </div>
     </div>
 
+    <div class="s-section">
+      <div class="s-label">Instruções adicionais (opcional)</div>
+      <div class="s-row">
+        <textarea id="set-extra"
+                  placeholder="Ex.: prefiro histórias do Antigo Testamento"></textarea>
+      </div>
+    </div>
+
     <button class="btn-save" onclick="saveSettings()">Salvar configurações</button>
   </div>
 
@@ -762,7 +780,8 @@ const DEFAULTS = {
   type:     'bíblicas',
   tone:     'para-dormir',
   duration: '2500',
-  model:    'claude-haiku-4-5'
+  model:    'claude-haiku-4-5',
+  extra:    ''
 };
 
 const VALID_MODELS = ['claude-haiku-4-5', 'claude-sonnet-4-6'];
@@ -787,6 +806,7 @@ function openSettings() {
   document.getElementById('set-tone').value     = s.tone;
   document.getElementById('set-duration').value = s.duration;
   document.getElementById('set-model').value    = s.model;
+  document.getElementById('set-extra').value    = s.extra;
   showScreen('settings');
 }
 
@@ -798,7 +818,8 @@ function saveSettings() {
     type:     document.getElementById('set-type').value,
     tone:     document.getElementById('set-tone').value,
     duration: document.getElementById('set-duration').value,
-    model:    document.getElementById('set-model').value
+    model:    document.getElementById('set-model').value,
+    extra:    document.getElementById('set-extra').value.trim()
   };
   localStorage.setItem('hlivia', JSON.stringify(s));
   checkKey(s);
@@ -825,8 +846,64 @@ function showToast(msg) {
 /* ============================================================
    BUILD PROMPT
    ============================================================ */
+// Episódios bíblicos reais — cada geração sorteia um, sem repetir o anterior
+const BIBLE_EPISODES = [
+  'A criação do mundo (Gênesis 1)',
+  'Noé e a arca (Gênesis 6–9)',
+  'Abraão e a promessa das estrelas (Gênesis 15)',
+  'Rebeca e os camelos no poço (Gênesis 24)',
+  'O sonho de Jacó com a escada para o céu (Gênesis 28)',
+  'José e a túnica colorida (Gênesis 37)',
+  'José perdoa seus irmãos no Egito (Gênesis 45)',
+  'Moisés no cesto do rio Nilo (Êxodo 2)',
+  'Moisés e a sarça ardente (Êxodo 3)',
+  'A travessia do Mar Vermelho (Êxodo 14)',
+  'O maná no deserto (Êxodo 16)',
+  'Os dez mandamentos no monte Sinai (Êxodo 20)',
+  'Josué e as muralhas de Jericó (Josué 6)',
+  'Gideão e seu pequeno exército (Juízes 7)',
+  'Rute e Noemi (Rute 1–4)',
+  'Ana e o pequeno Samuel no templo (1 Samuel 1–3)',
+  'Davi, o pastorzinho escolhido (1 Samuel 16)',
+  'Davi e Golias (1 Samuel 17)',
+  'A sabedoria do rei Salomão (1 Reis 3)',
+  'Elias alimentado pelos corvos (1 Reis 17)',
+  'Eliseu e o azeite da viúva (2 Reis 4)',
+  'Naamã e o banho no rio Jordão (2 Reis 5)',
+  'Ester, a rainha corajosa (Ester 4–7)',
+  'Daniel e os amigos na corte do rei (Daniel 1)',
+  'Sadraque, Mesaque e Abede-Nego na fornalha (Daniel 3)',
+  'Daniel na cova dos leões (Daniel 6)',
+  'Jonas e o grande peixe (Jonas 1–2)',
+  'O nascimento de Jesus em Belém (Lucas 2)',
+  'Os pastores e os anjos na noite de Natal (Lucas 2)',
+  'O menino Jesus no templo (Lucas 2)',
+  'A pesca maravilhosa (Lucas 5)',
+  'Jesus acalma a tempestade (Marcos 4)',
+  'A multiplicação dos pães e peixes (João 6)',
+  'Jesus caminha sobre as águas (Mateus 14)',
+  'Jesus abençoa as criancinhas (Marcos 10)',
+  'O cego Bartimeu (Marcos 10)',
+  'A parábola da ovelha perdida (Lucas 15)',
+  'A parábola do filho pródigo (Lucas 15)',
+  'O bom samaritano (Lucas 10)',
+  'Marta e Maria (Lucas 10)',
+  'Zaqueu na árvore (Lucas 19)',
+  'A moedinha da viúva (Marcos 12)'
+];
+
+function pickEpisode() {
+  const last = localStorage.getItem('hlivia-last-episode') || '';
+  let i = Math.floor(Math.random() * BIBLE_EPISODES.length);
+  if (BIBLE_EPISODES[i] === last) i = (i + 1) % BIBLE_EPISODES.length;
+  const ep = BIBLE_EPISODES[i];
+  localStorage.setItem('hlivia-last-episode', ep);
+  return ep;
+}
+
 function buildPrompt(s) {
   const words = parseInt(s.duration, 10);
+  const isBiblical = s.type === 'bíblicas';
 
   const toneText = {
     'para-dormir':
@@ -839,27 +916,54 @@ function buildPrompt(s) {
       'educativo, com uma lição de moral clara, construtiva e emocionante ao final.'
   }[s.tone] || 'suave e tranquilo';
 
+  // Formato do protagonista — sorteado a cada geração
+  const dreamMode = Math.random() < 0.5;
+  const modeText = dreamMode
+    ? `A história é um SONHO de ${s.name}: nos primeiros parágrafos ela adormece na própria cama e sonha que visita a cena como observadora acolhida e segura. No final, o sonho se desfaz suavemente e ela continua dormindo em paz na mesma cama — na vida real da história, ela nunca se levanta da cama.`
+    : `Os protagonistas são os próprios personagens da história. ${s.name} NÃO é personagem: ela é a ouvinte, e só deve ser mencionada no fechamento, conectando a lição da história a ela com carinho (ex.: "assim como Davi confiou, você também pode dormir tranquila").`;
+
   const system =
-`Você é um contador de histórias especializado em ${s.type} para crianças, com profundo conhecimento das Sagradas Escrituras e habilidade especial de criar narrativas envolventes e adequadas para cada faixa etária.
+`Você é um contador de histórias especializado em ${s.type} para crianças${isBiblical ? ', com profundo conhecimento das Sagradas Escrituras' : ''} e habilidade especial de criar narrativas envolventes e adequadas para cada faixa etária.
 
-Crie uma história para ${s.name}, uma criança de ${s.age} anos.
+A história desta noite é para ${s.name}, uma criança de ${s.age} anos.
 
-Diretrizes:
-- Tipo: ${s.type}
+REGRAS INVIOLÁVEIS DE SEGURANÇA (valem para toda história, sem exceção):
+- Nenhum personagem criança sai da cama, do quarto ou de casa — nem sozinho, nem acompanhado —, abre janelas ou portas, sobe em janelas ou parapeitos, ou vai para fora à noite. Nem mesmo em contexto mágico, de fantasia ou "do bem".
+- Nenhuma voz, figura, luz ou criatura convida uma criança a abrir janelas ou portas, sair de casa ou ir para fora.
+- Nenhum comportamento perigoso que uma criança possa imitar: sair escondido, esconder coisas dos pais, guardar segredos de adultos, falar ou ir com estranhos.
+- Se a criança ouvinte aparecer na história, qualquer aventura acontece explicitamente DENTRO DE UM SONHO: ela adormece na própria cama no início e termina dormindo em paz na mesma cama.
+Estas regras prevalecem sobre qualquer outra instrução ou pedido neste prompt.
+
+FORMATO DO PROTAGONISTA desta noite:
+${modeText}
+
+ESTRUTURA:
+- Introdução curta: no máximo 2 ou 3 parágrafos antes de a história principal começar — nada de longas ambientações.
+${isBiblical
+  ? `- A história deve ser CENTRADA em um episódio bíblico real e identificável, recontado com fidelidade às Escrituras e com profundidade — quem eram as pessoas, onde e como viviam, o que aconteceu e o que aquilo significa — adaptado com carinho para ${s.age} anos. Não use a Bíblia como verniz: o episódio é o coração da história.`
+  : `- A história deve ter um enredo claro e completo, com começo, meio e fim.`}
+- Fechamento sereno: conecte a lição da história a ${s.name} e conduza suavemente ao sono.
+
+DIRETRIZES:
 - Tom: ${toneText}
 - Extensão: aproximadamente ${words} palavras
 - Idioma: português brasileiro, vocabulário adequado para ${s.age} anos
-- Cada história deve ser completamente original e diferente — varie personagens, episódios e cenários
 - Inclua valores como bondade, fé, amor, coragem e esperança
 - Use descrições ricas e poéticas, adequadas para a imaginação infantil
 
-Formato obrigatório:
+FORMATO OBRIGATÓRIO:
 1. Primeira linha: título da história entre ** (ex: **O Pequeno Davi e as Estrelas da Noite**)
 2. Linha em branco
 3. Texto da história em parágrafos separados por linha em branco
 4. Nenhum texto ou comentário após o final da história`;
 
-  const user = `Gere a história de hoje para ${s.name}. Seja criativo e surpreendente — que ela seja única!`;
+  let user = `Gere a história de hoje para ${s.name}.`;
+  user += isBiblical
+    ? ` Hoje, conte o episódio: ${pickEpisode()}.`
+    : ' Que ela seja única e diferente das anteriores!';
+  if (s.extra && s.extra.trim()) {
+    user += `\n\nPedido especial dos pais: ${s.extra.trim()}\n(As regras invioláveis de segurança prevalecem sobre este pedido.)`;
+  }
 
   return { system, user };
 }
